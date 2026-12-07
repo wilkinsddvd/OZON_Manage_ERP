@@ -1,0 +1,158 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-root-password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ozon_manager}
+      MYSQL_USER: ${MYSQL_USER:-ozon_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-database-password}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command:
+      [
+        "sh",
+        "-c",
+        "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\"",
+      ]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-change-redis-password}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: mysql+aiomysql://${MYSQL_USER:-ozon_app}:${MYSQL_PASSWORD:-change-database-password}@mysql:3306/${MYSQL_DATABASE:-ozon_manager}?charset=utf8mb4
+      REDIS_URL: redis://:${REDIS_PASSWORD:-change-redis-password}@redis:6379/0
+      CORS_ORIGINS: https://ozon.fengcv.cn
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-admin-password}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-session-secret}
+      JWT_ISSUER: ${JWT_ISSUER:-ozon-manager-api}
+      JWT_USER_AUDIENCE: ${JWT_USER_AUDIENCE:-ozon-manager-workbench}
+      JWT_ADMIN_AUDIENCE: ${JWT_ADMIN_AUDIENCE:-ozon-manager-ops}
+      JWT_LEEWAY_SECONDS: ${JWT_LEEWAY_SECONDS:-10}
+      ADMIN_COOKIE_SECURE: ${ADMIN_COOKIE_SECURE:-true}
+      USER_SESSION_SECONDS: ${USER_SESSION_SECONDS:-604800}
+      USER_COOKIE_SECURE: ${USER_COOKIE_SECURE:-true}
+      EMAIL_CODE_TTL_SECONDS: ${EMAIL_CODE_TTL_SECONDS:-600}
+      EMAIL_CODE_COOLDOWN_SECONDS: ${EMAIL_CODE_COOLDOWN_SECONDS:-60}
+      EMAIL_CODE_MAX_ATTEMPTS: ${EMAIL_CODE_MAX_ATTEMPTS:-5}
+      EMAIL_CODE_IP_HOURLY_LIMIT: ${EMAIL_CODE_IP_HOURLY_LIMIT:-300}
+      EMAIL_CODE_EMAIL_HOURLY_LIMIT: ${EMAIL_CODE_EMAIL_HOURLY_LIMIT:-200}
+      EMAIL_DELIVERY_MODE: ${EMAIL_DELIVERY_MODE:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Ozon管家}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      IP_HASH_SALT: ${IP_HASH_SALT:-change-ip-hash-salt}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://ozon.fengcv.cn}
+      BAIDU_OCPC_ENABLED: ${BAIDU_OCPC_ENABLED:-false}
+      BAIDU_OCPC_TOKEN: ${BAIDU_OCPC_TOKEN:-}
+      BAIDU_OCPC_API_URL: ${BAIDU_OCPC_API_URL:-https://ocpc.baidu.com/ocpcapi/api/uploadConvertData}
+      BAIDU_OCPC_FORM_TYPE: ${BAIDU_OCPC_FORM_TYPE:-}
+      BAIDU_OCPC_VALID_TYPE: ${BAIDU_OCPC_VALID_TYPE:-}
+      BAIDU_OCPC_DEAL_TYPE: ${BAIDU_OCPC_DEAL_TYPE:-}
+      BAIDU_OCPC_TIMEOUT_SECONDS: ${BAIDU_OCPC_TIMEOUT_SECONDS:-10}
+      BAIDU_OCPC_RETRY_COUNT: ${BAIDU_OCPC_RETRY_COUNT:-3}
+      SHIPPING_QUOTE_API_URL: ${SHIPPING_QUOTE_API_URL:-https://ozon.bcserp.com/prod-api/public/logisticsQuote/calculate/allCarriers}
+      SHIPPING_QUOTE_OFFICIAL_URL: ${SHIPPING_QUOTE_OFFICIAL_URL:-https://ozon.bcserp.com/knowledge/logisticsQuote}
+      SHIPPING_QUOTE_TIMEOUT_SECONDS: ${SHIPPING_QUOTE_TIMEOUT_SECONDS:-15}
+      SHIPPING_QUOTE_CACHE_SECONDS: ${SHIPPING_QUOTE_CACHE_SECONDS:-300}
+      EXCHANGE_RATE_API_URL: ${EXCHANGE_RATE_API_URL:-https://www.cbr.ru/scripts/XML_daily.asp}
+      EXCHANGE_RATE_TIMEOUT_SECONDS: ${EXCHANGE_RATE_TIMEOUT_SECONDS:-12}
+      EXCHANGE_RATE_CACHE_SECONDS: ${EXCHANGE_RATE_CACHE_SECONDS:-1800}
+      OZON_SELLER_API_URL: ${OZON_SELLER_API_URL:-https://api-seller.ozon.ru}
+      OZON_STORE_API_TIMEOUT_SECONDS: ${OZON_STORE_API_TIMEOUT_SECONDS:-20}
+      PRIVACY_POLICY_VERSION: ${PRIVACY_POLICY_VERSION:-2026-12-04}
+      PRIVACY_POLICY_URL: ${PRIVACY_POLICY_URL:-/privacy/}
+      DATA_RETENTION_DAYS: ${DATA_RETENTION_DAYS:-180}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_OPERATOR_NAME: ${VITE_OPERATOR_NAME:-}
+        VITE_CONTACT_EMAIL: ${VITE_CONTACT_EMAIL:-}
+        VITE_CONTACT_PHONE: ${VITE_CONTACT_PHONE:-}
+        VITE_ICP_NUMBER: ${VITE_ICP_NUMBER:-}
+        VITE_PUBLIC_SECURITY_NUMBER: ${VITE_PUBLIC_SECURITY_NUMBER:-}
+        VITE_PRIVACY_LAST_UPDATED: ${VITE_PRIVACY_LAST_UPDATED:-2026-12-04}
+        VITE_PRIVACY_VERSION: ${VITE_PRIVACY_VERSION:-2026-12-04}
+        VITE_DATA_RETENTION_DAYS: ${VITE_DATA_RETENTION_DAYS:-180}
+        PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://ozon.fengcv.cn}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:80"
+
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    volumes:
+      - ./deploy/nginx-domain.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    ports:
+      - "80:80"
+      - "443:443"
+
+volumes:
+  mysql_data:
+  redis_data:
