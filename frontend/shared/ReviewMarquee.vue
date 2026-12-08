@@ -47,6 +47,7 @@ function readClosed(): boolean {
 
 const closed = ref(readClosed());
 const paused = ref(false);
+const footerVisible = ref(false);
 const activeIndex = ref(
   reviews.length
     ? Math.floor(Math.random() * reviews.length)
@@ -57,6 +58,7 @@ const popupPosition = ref<{ left: number; top: number } | null>(null);
 const dragging = ref(false);
 let timer: number | null = null;
 let activePointerId: number | null = null;
+let footerObserver: IntersectionObserver | null = null;
 let dragStart = {
   pointerX: 0,
   pointerY: 0,
@@ -72,10 +74,22 @@ onMounted(() => {
       activeIndex.value = (activeIndex.value + 1) % reviews.length;
     }
   }, 4200);
+
+  const footer = document.querySelector(".site-footer");
+  if (footer) {
+    footerObserver = new IntersectionObserver(
+      ([entry]) => {
+        footerVisible.value = Boolean(entry?.isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+    footerObserver.observe(footer);
+  }
 });
 
 onBeforeUnmount(() => {
   if (timer !== null) window.clearInterval(timer);
+  footerObserver?.disconnect();
 });
 
 function closePopup() {
@@ -149,7 +163,7 @@ function endDrag(event: PointerEvent) {
 <template>
   <Transition name="review-popup">
     <aside
-      v-if="!closed"
+      v-if="!closed && !footerVisible"
       :class="{ dragging, 'has-position': popupPosition !== null }"
       class="review-marquee-popup"
       :style="popupPosition
@@ -180,7 +194,6 @@ function endDrag(event: PointerEvent) {
       <div class="review-single-stage" aria-live="polite">
         <Transition name="review-slide" mode="out-in">
           <article :key="activeIndex">
-            <span>{{ activeReview.label }}</span>
             <p>{{ activeReview.text }}</p>
           </article>
         </Transition>
@@ -267,13 +280,6 @@ function endDrag(event: PointerEvent) {
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 9px 24px rgba(34, 73, 118, 0.06);
-}
-
-.review-single-stage article span {
-  color: #246bfe;
-  font-size: 11px;
-  font-weight: 850;
-  letter-spacing: 0.055em;
 }
 
 .review-single-stage article p {

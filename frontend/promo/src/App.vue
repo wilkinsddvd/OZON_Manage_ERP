@@ -107,7 +107,6 @@ const fallbackSite: SiteContent = {
   },
   nav: [
     { label: "真实工作台", href: "#showcase" },
-    { label: "常见问题", href: "#faq" },
   ],
   hero: {
     label: "Ozon 自动化选品与运营桌面端",
@@ -271,7 +270,7 @@ function publicLandingPath(path: string): string {
 }
 
 function applyLandingMeta(landing: LandingMeta) {
-  document.title = landing.title;
+  document.title = "Ozon管家";
   let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (!description) {
     description = document.createElement("meta");
@@ -643,7 +642,7 @@ onBeforeUnmount(() => {
 
       <nav :class="{ open: menuOpen }" aria-label="主导航">
         <a
-          v-for="item in site.nav"
+          v-for="item in site.nav.filter((item) => item.href !== '#faq')"
           :key="item.href"
           :href="item.href"
           :class="{ active: activeSection === item.href.slice(1) }"
@@ -736,80 +735,6 @@ onBeforeUnmount(() => {
 
       </section>
 
-      <section class="ogl-highlight-section">
-        <div class="container ogl-highlight-layout">
-          <div class="ogl-highlight-copy reveal">
-            <span class="section-kicker">OGL LOGISTICS</span>
-            <h2>
-              使用 OGL 物流
-              <em>更快、更省地优化履约</em>
-            </h2>
-            <p>
-              Ozon 订单、1688 采购和贴单记录进入同一流程，结合 OGL 物流信息比较时效与费用，减少人工切换和重复核对。
-            </p>
-            <div class="lean-actions">
-              <a class="button button-primary" href="#contact" @click.prevent="openContact">
-                咨询 OGL 物流接入 <span>→</span>
-              </a>
-              <a class="lean-text-link" href="#showcase">查看订单履约能力</a>
-            </div>
-          </div>
-          <div class="ogl-highlight-points reveal">
-            <article>
-              <span>01</span>
-              <strong>OGL 物流记录</strong>
-              <p>在订单采购流程中保留物流渠道、运单和履约状态。</p>
-            </article>
-            <article>
-              <span>02</span>
-              <strong>采购履约联动</strong>
-              <p>从 1688 采购、贴单到 OGL 发货信息集中处理。</p>
-            </article>
-            <article>
-              <span>03</span>
-              <strong>时效费用对比</strong>
-              <p>结合实际线路比较履约时效与成本，辅助经营决策。</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="trial" class="lean-trial-band">
-        <div class="container lean-trial-band-inner">
-          <div class="lean-trial-copy reveal">
-            <span class="section-kicker">LIGHTWEIGHT · RELIABLE</span>
-            <h2>
-              轻量化 Ozon 工具
-              <em>免费试用 15 天</em>
-            </h2>
-            <p>好用再续费。安装即用，让选品、上架、采购、库存和利润更简单。</p>
-            <div class="lean-actions">
-              <a class="button button-primary" href="#contact" @click.prevent="openContact">
-                立即免费试用 <span>→</span>
-              </a>
-              <a class="lean-text-link" href="#showcase">先看产品能力</a>
-            </div>
-          </div>
-          <div class="lean-trial-points" aria-label="Ozon管家试用优势">
-            <a href="#showcase">
-              <strong>15 天</strong>
-              <span>免费试用</span>
-              <small>好用再续费</small>
-            </a>
-            <a href="#showcase">
-              <strong>1 个</strong>
-              <span>轻量工作台</span>
-              <small>少切换，少重复</small>
-            </a>
-            <a href="#comparison">
-              <strong>可靠</strong>
-              <span>每一步可追踪</span>
-              <small>关键动作可确认</small>
-            </a>
-          </div>
-        </div>
-      </section>
-
       <section id="showcase" ref="showcaseRef" class="lean-solution-section">
         <div class="container">
           <div class="lean-section-heading reveal">
@@ -874,13 +799,6 @@ onBeforeUnmount(() => {
             </a>
           </div>
 
-          <a class="lean-inline-cta reveal" href="#contact" @click.prevent="openContact">
-            <div>
-              <small>FREE TRIAL</small>
-              <strong>免费试用 15 天，好用再续费</strong>
-            </div>
-            <b>立即开通试用 →</b>
-          </a>
         </div>
       </section>
 
@@ -913,79 +831,6 @@ onBeforeUnmount(() => {
               <p>统一商品、订单、库存和履约流程，让团队协作更清楚。</p>
               <span>咨询多店方案 →</span>
             </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="conversion-section lean-conversion-section" aria-labelledby="promo-conversion-title">
-        <div class="container conversion-card reveal">
-          <div class="conversion-copy">
-            <span class="section-kicker">TRY FIRST · DECIDE LATER</span>
-            <h2 id="promo-conversion-title">
-              免费试用 15 天
-              <em>好用再续费</em>
-            </h2>
-            <p>先少投入，把真实 Ozon 运营跑起来。</p>
-          </div>
-          <div class="conversion-action">
-            <a class="button button-accent" href="#contact" @click.prevent="openContact">立即开通试用 <span>→</span></a>
-          </div>
-          <div class="conversion-orbit" aria-hidden="true"><i /><i /><i /></div>
-        </div>
-      </section>
-
-      <section id="faq" class="faq-section">
-        <div class="container faq-layout">
-          <div class="faq-intro reveal">
-            <span class="section-kicker">BEFORE YOUR FREE TRIAL</span>
-            <h2>Q&amp;A问答</h2>
-            <div class="section-wecom-card">
-              <div class="section-wecom-qr-frame">
-                <img
-                  v-if="contactConfig.qrUrl && !qrFailed"
-                  :src="contactConfig.qrUrl"
-                  alt="Ozon管家企业微信二维码"
-                  width="220"
-                  height="220"
-                  loading="lazy"
-                  @error="qrFailed = true"
-                />
-                <div v-else class="section-wecom-qr-empty">
-                  <strong>企业微信二维码</strong>
-                  <small>请联系顾问获取最新二维码</small>
-                </div>
-              </div>
-              <div class="section-wecom-copy">
-                <strong>扫码添加企微顾问</strong>
-                <span>咨询软件接入、试用开通与续费方案</span>
-              </div>
-            </div>
-            <a class="faq-contact-link" href="#contact" @click.prevent="openContact">
-              领取试用名额
-              <span>→</span>
-            </a>
-          </div>
-          <div class="faq-list reveal">
-            <article class="faq-item">
-              <h3>免费试用 15 天怎么开始？</h3>
-              <p>联系企微顾问，技术顾问将帮助您开始试用我们的产品。</p>
-            </article>
-            <article class="faq-item">
-              <h3>已经有 Ozon 店铺，能接入现有业务吗？</h3>
-              <p>可以，联系企微顾问，技术顾问将帮助您实现已有店铺接入。</p>
-            </article>
-            <article class="faq-item">
-              <h3>为什么说 Ozon管家轻量？</h3>
-              <p>上架、采购、库存和利润在同一个工作台完成。</p>
-            </article>
-            <article class="faq-item">
-              <h3>可靠性体现在哪里？</h3>
-              <p>更新及时，已稳定运行多月。</p>
-            </article>
-            <article class="faq-item">
-              <h3>试用结束后怎么续费？</h3>
-              <p>具体后续续费事宜请联系技术支持顾问。</p>
-            </article>
           </div>
         </div>
       </section>
@@ -1312,7 +1157,6 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <h3>更多</h3>
-          <a href="#faq">常见问题</a>
           <a href="/privacy/">隐私政策</a>
         </div>
       </div>

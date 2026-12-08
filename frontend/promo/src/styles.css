@@ -2723,6 +2723,7 @@ section[id] {
   top: -250px;
   border: 1px solid rgba(99, 215, 255, 0.12);
   border-radius: 50%;
+  pointer-events: none;
 }
 
 .contact-layout {

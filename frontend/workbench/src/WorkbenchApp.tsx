@@ -2880,7 +2880,6 @@ function FeedbackTicker(props: { data: FeedbackPayload | null }) {
           >
             {loop.map((item, index) => (
               <article key={`${item.id}-${index}`}>
-                <span>{item.category}</span>
                 <strong>{item.text}</strong>
               </article>
             ))}

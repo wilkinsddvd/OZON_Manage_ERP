@@ -65,6 +65,7 @@ function pageUrl(siteKey, slug) {
 
 function navigationFor(siteKey, page) {
   const hiddenTargets = new Set(["#capabilities", "#teams"]);
+  if (siteKey === "promo") hiddenTargets.add("#faq");
   if (siteKey === "recruit") hiddenTargets.add("#workflow");
   const items = page.nav.filter((item) => !hiddenTargets.has(item.href));
   if (siteKey === "recruit" && !items.some((item) => item.href === "#comparison")) {
@@ -219,7 +220,9 @@ function staticMarkup(siteKey, page) {
             : ""
         }
         ${comparison}
-        <section class="faq-section" id="faq">
+        ${
+          siteKey === "recruit"
+            ? `<section class="faq-section" id="faq">
           <div class="container">
             <div class="section-heading">
               <span class="section-kicker">${escapeHtml(page.sections.faq.kicker)}</span>
@@ -228,7 +231,9 @@ function staticMarkup(siteKey, page) {
             </div>
             <div class="faq-list">${faqItems}</div>
           </div>
-        </section>
+        </section>`
+            : ""
+        }
         <section class="contact-section" id="contact">
           <div class="container">
             <span class="section-kicker">${escapeHtml(page.sections.contact.kicker)}</span>
@@ -288,7 +293,7 @@ function injectPage(baseHtml, siteKey, slug, page) {
     }} : {}),
   };
   let html = baseHtml
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.landing.title)}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, "<title>Ozon管家</title>")
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
       `<meta name="description" content="${escapeHtml(page.landing.description)}">`,
@@ -385,7 +390,7 @@ await writeFile(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex,follow">
-    <title>网络问题404｜Ozon管家</title>
+    <title>Ozon管家</title>
     <style>
       :root{font-family:Inter,"PingFang SC",sans-serif;color:#17352a;background:#f3f6f0}
       *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 80% 10%,#d7f29a,transparent 28rem),#f3f6f0}

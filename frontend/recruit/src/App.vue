@@ -273,7 +273,7 @@ function publicLandingPath(path: string): string {
 }
 
 function applyLandingMeta(landing: LandingMeta) {
-  document.title = landing.title;
+  document.title = "Ozon管家";
   let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (!description) {
     description = document.createElement("meta");
@@ -736,44 +736,6 @@ onBeforeUnmount(() => {
           </article>
         </div>
 
-      </section>
-
-      <section class="ogl-highlight-section">
-        <div class="container ogl-highlight-layout">
-          <div class="ogl-highlight-copy reveal">
-            <span class="section-kicker">OGL LOGISTICS</span>
-            <h2>
-              使用 OGL 物流
-              <em>更快、更省地完善履约</em>
-            </h2>
-            <p>
-              把 Ozon 订单、1688 采购、贴单和 OGL 物流记录放进同一流程，帮助合作伙伴更直观地比较履约时效与费用。
-            </p>
-            <div class="lean-actions">
-              <a class="button button-primary" href="#contact" @click.prevent="openContact">
-                咨询 OGL 合作支持 <span>→</span>
-              </a>
-              <a class="lean-text-link" href="#process">查看合作流程</a>
-            </div>
-          </div>
-          <div class="ogl-highlight-points reveal">
-            <article>
-              <span>01</span>
-              <strong>OGL 物流记录</strong>
-              <p>订单、采购和物流信息统一进入可追踪的履约流程。</p>
-            </article>
-            <article>
-              <span>02</span>
-              <strong>合作交付能力</strong>
-              <p>合作伙伴可围绕 OGL 物流与采购履约形成服务方案。</p>
-            </article>
-            <article>
-              <span>03</span>
-              <strong>时效费用对比</strong>
-              <p>结合真实线路优化履约选择，具体以承运商结算为准。</p>
-            </article>
-          </div>
-        </div>
       </section>
 
       <section id="process" class="lean-process-section">

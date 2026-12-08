@@ -1165,15 +1165,6 @@ body,
   background: #f7faff;
 }
 
-.sidebar-feedback-track article span {
-  display: block;
-  margin-bottom: 4px;
-  color: #246bfe;
-  font-size: 7px;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-}
-
 .sidebar-feedback-track article strong {
   display: block;
   color: #50677f;
